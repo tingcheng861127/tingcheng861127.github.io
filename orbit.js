@@ -25,3 +25,18 @@ const progress=document.querySelector('.reading-progress');addEventListener('scr
 const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.nav-links a').forEach(a=>{const active=a.hash===`#${e.target.id}`;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}})},{rootMargin:'-20% 0px -60% 0px'});document.querySelectorAll('section').forEach(s=>observer.observe(s));
 const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');reveal.unobserve(e.target)}}),{threshold:.07});if(!reduced.matches)document.querySelectorAll('.about-grid,.photo-category,.yt-layout,.filter-layout,.podcast-layout').forEach(x=>reveal.observe(x));
 document.querySelectorAll('img').forEach(img=>{if(img.src.includes('ytimg.com')&&img.src.includes('maxresdefault'))img.addEventListener('error',()=>{if(img.src.includes('maxresdefault'))img.src=img.src.replace('maxresdefault','hqdefault')},{once:true})});
+
+
+// Discourage casual copying and dragging of page content.
+["contextmenu", "copy", "cut", "dragstart", "selectstart"].forEach((type) => {
+  document.addEventListener(type, (event) => event.preventDefault(), { capture: true });
+});
+document.addEventListener(
+  "keydown",
+  (event) => {
+    if ((event.ctrlKey || event.metaKey) && ["a", "c", "x", "s"].includes(event.key.toLowerCase())) {
+      event.preventDefault();
+    }
+  },
+  { capture: true },
+);
