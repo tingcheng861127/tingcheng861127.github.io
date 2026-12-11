@@ -8,8 +8,8 @@ world.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==dragPointer
 function finishRotation(e){if(e.pointerId!==dragPointer)return;dragging=false;world.classList.remove('dragging');if(world.hasPointerCapture(e.pointerId))world.releasePointerCapture(e.pointerId);dragPointer=null}
 world.addEventListener('pointerup',finishRotation);world.addEventListener('pointercancel',finishRotation);world.addEventListener('lostpointercapture',()=>{dragging=false;world.classList.remove('dragging')});
 world.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home'){rotX=rotY=0}else{rotY=Math.max(-55,Math.min(55,rotY+(e.key==='ArrowRight'?5:e.key==='ArrowLeft'?-5:0)));rotX=Math.max(-24,Math.min(24,rotX+(e.key==='ArrowDown'?4:e.key==='ArrowUp'?-4:0)))}renderRotation()});
-const menu=document.querySelector('#mobile-menu'),menuButton=document.querySelector('.menu-toggle');const navigationLinks=document.querySelector(".nav-links");
-menu.replaceChildren(...[...navigationLinks.querySelectorAll("a")].map(link=>link.cloneNode(true)));
+const menu=document.querySelector('#mobile-menu'),menuButton=document.querySelector('.menu-toggle');menu.innerHTML=document.querySelector('.nav-links').innerHTML;
+menu.querySelectorAll('li').forEach(li=>li.replaceWith(li.firstElementChild));
 menuButton.addEventListener('click',()=>{menu.hidden=!menu.hidden;menuButton.setAttribute('aria-expanded',String(!menu.hidden));menuButton.textContent=menu.hidden?'選單':'關閉'});
 menu.addEventListener('click',e=>{if(e.target.closest('a')){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');menuButton.textContent='選單'}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){menu.hidden=true;menuButton.setAttribute('aria-expanded','false');menuButton.textContent='選單';menuButton.focus()}});
@@ -26,17 +26,6 @@ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isInt
 const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');reveal.unobserve(e.target)}}),{threshold:.07});if(!reduced.matches)document.querySelectorAll('.about-grid,.photo-category,.yt-layout,.filter-layout,.podcast-layout').forEach(x=>reveal.observe(x));
 document.querySelectorAll('img').forEach(img=>{if(img.src.includes('ytimg.com')&&img.src.includes('maxresdefault'))img.addEventListener('error',()=>{if(img.src.includes('maxresdefault'))img.src=img.src.replace('maxresdefault','hqdefault')},{once:true})});
 
-
-// Discourage casual copying and dragging of page content.
-["contextmenu", "copy", "cut", "dragstart", "selectstart"].forEach((type) => {
-  document.addEventListener(type, (event) => event.preventDefault(), { capture: true });
-});
-document.addEventListener(
-  "keydown",
-  (event) => {
-    if ((event.ctrlKey || event.metaKey) && ["a", "c", "x", "s"].includes(event.key.toLowerCase())) {
-      event.preventDefault();
-    }
-  },
-  { capture: true },
-);
+// These controls discourage copying within this page; they cannot prevent screenshots or browser-level retrieval.
+['contextmenu','copy','cut','dragstart','selectstart'].forEach(type=>document.addEventListener(type,e=>e.preventDefault(),{capture:true}));
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['a','c','x','s'].includes(e.key.toLowerCase()))e.preventDefault()},{capture:true});
